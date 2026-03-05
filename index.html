@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>🌈 天气汉字 · 幻境闯关 ✨</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', system-ui, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(145deg, #0b2b3f 0%, #1b4f6e 40%, #8fc1d9 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+            margin: 0;
+            padding: 16px;
+        }
+        /* 动态云层 */
+        .cloud {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(4px);
+            border-radius: 1000px;
+            box-shadow: 0 20px 30px rgba(255, 255, 240, 0.2);
+            z-index: 0;
+            pointer-events: none;
+        }
+        .cloud1 { width: 300px; height: 90px; top: 20px; left: 5%; }
+        .cloud2 { width: 400px; height: 120px; bottom: 40px; right: 3%; }
+        .cloud3 { width: 200px; height: 60px; top: 120px; right: 15%; }
+        .cloud::before, .cloud::after {
+            content: '';
+            position: absolute;
+            background: inherit;
+            border-radius: 50%;
+        }
+        .cloud::before { width: 120px; height: 120px; top: -60px; left: 30px; }
+        .cloud::after { width: 150px; height: 150px; top: -70px; left: 100px; }
+        .cloud2::before { width: 160px; height: 160px; top: -80px; left: 60px; }
+        .cloud2::after { width: 130px; height: 130px; top: -50px; left: 200px; }
+
+        /* 主卡片 */
+        .game-container {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 900px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 64px 64px 48px 48px;
+            padding: 28px 24px 40px;
+            box-shadow: 0 30px 45px rgba(0, 10, 20, 0.5), 0 0 0 2px rgba(255, 245, 200, 0.3) inset, 0 0 30px #b3e4ff77;
+            border: 1px solid #fffbee;
+        }
+
+        /* 熊猫老师与星星 */
+        .header-panel {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(10, 30, 45, 0.5);
+            border-radius: 60px;
+            padding: 10px 24px 10px 18px;
+            margin-bottom: 28px;
+            border: 1px solid #b3e4ffaa;
+            box-shadow: 0 8px 0 #0a2a33;
+        }
+        .panda-box {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        #panda {
+            font-size: 1.9rem;
+            background: linear-gradient(145deg, #fff9e6, #ffeab5);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 10px #ffd27f, 0 0 20px #ffb347;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+        .panda-emoji {
+            font-size: 3rem;
+            filter: drop-shadow(0 8px 6px #00000055);
+            transform: scaleX(-1);
+        }
+        .star-display {
+            background: #1d3e5b;
+            padding: 12px 28px;
+            border-radius: 50px;
+            font-size: 2rem;
+            font-weight: 700;
+            color: #ffd966;
+            box-shadow: inset 0 -3px 0 #0f2838, 0 10px 18px #00000030;
+            border: 1px solid #ffdb9f;
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .star-display span {
+            background: linear-gradient(135deg, #fff0b5, #ffbf00);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-size: 2.4rem;
+            line-height: 1;
+        }
+
+        /* 主游戏区域 */
+        #game {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 48px;
+            padding: 32px 20px;
+            border: 2px dashed #c7e9ffaa;
+            box-shadow: 0 0 40px #a3d0ed55 inset;
+            transition: all 0.3s;
+            min-height: 360px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+        }
+
+        /* 玩法提示 - 醒目样式 */
+        .rule-highlight {
+            width: 100%;
+            background: linear-gradient(135deg, #ffd966, #ffb347);
+            color: #1a3f5c;
+            font-size: 2rem;
+            font-weight: 800;
+            padding: 20px;
+            border-radius: 60px;
+            text-align: center;
+            margin-bottom: 20px;
+            border: 4px solid white;
+            box-shadow: 0 0 30px gold, 0 10px 0 #b26b00;
+            text-shadow: 2px 2px 0 rgba(255,255,255,0.5);
+            letter-spacing: 2px;
+        }
+
+        /* 通用按钮与卡片 */
+        button, .card, .continue-btn, .rain-start-btn {
+            font-size: 2rem;
+            font-weight: 600;
+            padding: 18px 24px;
+            margin: 6px;
+            border: none;
+            border-radius: 40px;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 12px 0 #8f9aa5, 0 8px 18px black, 0 0 15px #ffffffcc;
+            cursor: pointer;
+            transition: transform 0.08s, box-shadow 0.15s, background 0.2s;
+            color: #1a3f5c;
+            border: 2px solid #ffffff;
+            min-width: 100px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .card {
+            background: rgba(250, 245, 235, 0.95);
+            box-shadow: 0 8px 0 #7c8a99;
+            flex-direction: column;
+            padding: 16px 28px;
+        }
+        button:active, .card:active, .continue-btn:active, .rain-start-btn:active {
+            transform: translateY(6px);
+            box-shadow: 0 4px 0 #6b7a87, 0 6px 12px black;
+        }
+
+        /* 开始下雨按钮特殊样式 */
+        .rain-start-btn {
+            background: #4a9eff;
+            color: white;
+            font-size: 2.4rem;
+            padding: 25px 50px;
+            box-shadow: 0 15px 0 #1e4f8a, 0 0 40px #7ac7ff;
+            border: 3px solid #ffffb0;
+            margin: 30px auto;
+            width: 80%;
+            max-width: 400px;
+        }
+
+        /* 状态样式 */
+        .selected {
+            background: #ffe074 !important;
+            border: 4px solid #ff9f1c !important;
+            box-shadow: 0 0 30px #ffb82e;
+            transform: scale(1.02) translateY(-2px);
+        }
+        .correct {
+            background: #a3e6b0 !important;
+            border: 4px solid #0f7b3a !important;
+            box-shadow: 0 0 30px #62dd7a;
+            pointer-events: none;
+            opacity: 0.9;
+        }
+        .wrong {
+            background: #ffa07a !important;
+            border: 4px solid #c23b2b !important;
+            box-shadow: 0 0 30px #ff4f4f;
+            animation: shake 0.15s ease;
+        }
+        @keyframes shake {
+            0%,100%{ transform: translateX(0); }
+            25%{ transform: translateX(-6px); }
+            50%{ transform: translateX(6px); }
+            75%{ transform: translateX(-3px); }
+        }
+
+        /* 雨滴特效 */
+        .raindrop {
+            position: absolute;
+            width: 6px;
+            height: 25px;
+            background: linear-gradient(transparent, #b1e0ff, #7abfff);
+            border-radius: 40% 40% 100% 100%;
+            box-shadow: 0 0 15px #b3daff;
+            opacity: 0.8;
+            z-index: 5;
+            pointer-events: none;
+            animation: rainFall 1s linear forwards;
+        }
+        @keyframes rainFall {
+            0% { transform: translateY(-20vh) rotate(0deg); opacity: 0.9; }
+            100% { transform: translateY(120vh) rotate(5deg); opacity: 0.2; }
+        }
+
+        /* 汉字雨专用样式 - 调整间距避免重叠 */
+        .rain-char {
+            position: absolute;
+            font-size: 2.8rem;
+            font-weight: bold;
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(6px);
+            border-radius: 50px;
+            border: 3px solid #a3d0ff;
+            box-shadow: 0 15px 0 #4f658d, 0 20px 20px #00000055;
+            color: #0f4570;
+            cursor: pointer;
+            transition: 0.1s;
+            z-index: 50;
+            text-shadow: 2px 2px 0 white;
+            will-change: transform;
+            /* 添加过渡效果，让位置变化更平滑 */
+            transition: left 0.1s ease-out, top 0.1s ease-out;
+        }
+        .rain-char:hover {
+            transform: scale(1.04);
+            background: #ffffe7;
+        }
+
+        /* 语音按钮 */
+        .sound-btn {
+            background: #4a80aa;
+            color: white;
+            font-size: 2.2rem;
+            padding: 20px 40px;
+            border-radius: 80px;
+            box-shadow: 0 12px 0 #1e4762, 0 0 30px #62cbff;
+        }
+
+        /* 继续按钮 */
+        .continue-btn {
+            background: #ffbb77;
+            color: #2f4f4f;
+            border: 3px solid #fff7b0;
+            box-shadow: 0 12px 0 #b27634, 0 0 30px #ffd58c;
+            width: 80%;
+            max-width: 400px;
+            margin-top: 20px;
+            font-size: 2.2rem;
+        }
+
+        /* 奖励图片样式 */
+        .reward-image {
+            width: 200px;
+            height: 200px;
+            object-fit: contain;
+            margin: 20px auto;
+            filter: drop-shadow(0 0 30px gold);
+            animation: float 2s infinite ease-in-out;
+        }
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        h2 {
+            width: 100%;
+            color: #fffaec;
+            font-size: 2.2rem;
+            text-shadow: 0 4px 0 #17445c, 0 0 15px cyan;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 装饰云层 -->
+    <div class="cloud cloud1"></div>
+    <div class="cloud cloud2"></div>
+    <div class="cloud cloud3"></div>
+
+    <div class="game-container">
+        <div class="header-panel">
+            <div class="panda-box">
+                <span class="panda-emoji">🐼</span>
+                <span id="panda">老师：出发吧！</span>
+            </div>
+            <div class="star-display">
+                <span>⭐</span>
+                <span id="stars">0</span>
+            </div>
+        </div>
+
+        <!-- 主要游戏区域 -->
+        <div id="game"></div>
+    </div>
+
+    <script>
+        (function() {
+            let stars = 0;
+            const pandaEl = document.getElementById('panda');
+            const starsEl = document.getElementById('stars');
+            const gameDiv = document.getElementById('game');
+
+            let waitForContinue = false;
+            let nextLevelFunction = null;
+
+            // 语音合成函数（仅用于第三关）
+            function speakWord(word) {
+                const utterance = new SpeechSynthesisUtterance(word);
+                utterance.lang = 'zh-CN';
+                utterance.rate = 0.9;
+                utterance.pitch = 1.2;
+                window.speechSynthesis.speak(utterance);
+            }
+
+            function addStar(amount = 1) {
+                stars += amount;
+                starsEl.textContent = stars;
+                starsEl.style.transform = 'scale(1.3)';
+                setTimeout(() => starsEl.style.transform = 'scale(1)', 150);
+            }
+
+            // 彩虹奖励雨
+            function reward(text, isLevelComplete = true) {
+                pandaEl.innerHTML = `🐼 ${text}`;
+                for (let i = 0; i < 40; i++) {
+                    setTimeout(() => {
+                        let r = document.createElement('div');
+                        r.className = 'raindrop';
+                        r.style.left = Math.random() * window.innerWidth + 'px';
+                        r.style.background = `hsl(${Math.random() * 60 + 180}, 80%, 70%)`;
+                        r.style.animationDuration = (Math.random() * 0.8 + 0.5) + 's';
+                        r.style.width = (3 + Math.random() * 6) + 'px';
+                        document.body.appendChild(r);
+                        setTimeout(() => r.remove(), 1200);
+                    }, i * 15);
+                }
+            }
+
+            // 背景细雨
+            setInterval(() => {
+                let r = document.createElement('div');
+                r.className = 'raindrop';
+                r.style.left = Math.random() * window.innerWidth + 'px';
+                r.style.animationDuration = (Math.random() * 0.9 + 0.6) + 's';
+                r.style.height = (15 + Math.random() * 20) + 'px';
+                r.style.opacity = 0.4 + Math.random() * 0.3;
+                document.body.appendChild(r);
+                setTimeout(() => r.remove(), 1300);
+            }, 180);
+
+            // 显示继续按钮
+            function showContinueButton(nextFn) {
+                waitForContinue = true;
+                nextLevelFunction = nextFn;
+
+                const continueBtn = document.createElement('button');
+                continueBtn.className = 'continue-btn';
+                continueBtn.textContent = '🚀 继续下一关';
+                continueBtn.onclick = () => {
+                    if (!waitForContinue) return;
+                    waitForContinue = false;
+                    nextLevelFunction();
+                };
+                gameDiv.appendChild(continueBtn);
+            }
+
+            // ----- 第一关 -----
+            function startLevel1() {
+                gameDiv.innerHTML = '<h2>✨ 第一关 · 点击有雨字头的字 ✨</h2>';
+                const allWords = ["雾","雷","霜","雹","雪","晴","阵","雨","电","冰"];
+                const rainHeads = ["雾","雷","霜","雹","雪"];
+                const shuffled = [...allWords].sort(() => Math.random() - 0.5);
+
+                shuffled.forEach(w => {
+                    let btn = document.createElement('button');
+                    btn.textContent = w;
+                    btn.onclick = function() {
+                        if (waitForContinue) return;
+                        if (rainHeads.includes(w)) {
+                            btn.classList.add('correct');
+                            btn.style.pointerEvents = 'none';
+                            checkLevel1Complete();
+                        } else {
+                            btn.classList.add('wrong');
+                            setTimeout(() => btn.classList.remove('wrong'), 400);
+                            pandaEl.innerHTML = '🐼 再试试～要选“雨字头”的字';
+                        }
+                    };
+                    gameDiv.appendChild(btn);
+                });
+
+                function checkLevel1Complete() {
+                    if (waitForContinue) return;
+                    const corrects = document.querySelectorAll('#game .correct');
+                    if (corrects.length === rainHeads.length) {
+                        addStar();
+                        reward('🎉 太棒啦！第一关通过');
+                        showContinueButton(startLevel2);
+                    }
+                }
+            }
+
+            // ----- 第二关 (醒目玩法提示) -----
+            const wordPairs = [
+                { word: "雷电" },
+                { word: "阵雨" },
+                { word: "暴雨" },
+                { word: "冰雹" },
+                { word: "霜冻" },
+                { word: "雨夹雪" }
+            ];
+            let remainingPairs = [];
+            let selectedStr = '';
+            let selectedElements = [];
+
+            function startLevel2() {
+                gameDiv.innerHTML = '';
+                
+                // 醒目玩法提示
+                const ruleDiv = document.createElement('div');
+                ruleDiv.className = 'rule-highlight';
+                ruleDiv.textContent = '👉 点击汉字，组成词语 👈';
+                gameDiv.appendChild(ruleDiv);
+                
+                const titleDiv = document.createElement('h2');
+                titleDiv.textContent = '🧩 第二关 · 词语拼图 🧩';
+                gameDiv.appendChild(titleDiv);
+                
+                remainingPairs = [...wordPairs];
+                selectedStr = '';
+                selectedElements = [];
+                let chars = [];
+                remainingPairs.forEach(p => { for (let c of p.word) chars.push(c); });
+                chars.sort(() => Math.random() - 0.5);
+
+                chars.forEach(c => {
+                    let card = document.createElement('div');
+                    card.className = 'card';
+                    card.textContent = c;
+                    card.onclick = function() {
+                        if (waitForContinue) return;
+                        if (card.classList.contains('correct')) return;
+
+                        card.classList.add('selected');
+                        selectedStr += c;
+                        selectedElements.push(card);
+
+                        for (let pair of remainingPairs) {
+                            if (pair.word.startsWith(selectedStr)) {
+                                if (selectedStr === pair.word) {
+                                    // 正确词语
+                                    selectedElements.forEach(el => {
+                                        el.classList.remove('selected');
+                                        el.classList.add('correct');
+                                        el.onclick = null;
+                                    });
+
+                                    remainingPairs = remainingPairs.filter(p => p.word !== pair.word);
+                                    addStar();
+                                    reward(`✨ 组成 ${pair.word} ✨`);
+
+                                    selectedStr = '';
+                                    selectedElements = [];
+
+                                    if (remainingPairs.length === 0) {
+                                        showContinueButton(startLevel3);
+                                    }
+                                    return;
+                                } else {
+                                    return;
+                                }
+                            }
+                        }
+                        // 匹配失败
+                        selectedElements.forEach(el => {
+                            el.classList.remove('selected');
+                            el.classList.add('wrong');
+                            setTimeout(() => el.classList.remove('wrong'), 400);
+                        });
+                        selectedStr = '';
+                        selectedElements = [];
+                    };
+                    gameDiv.appendChild(card);
+                });
+            }
+
+            // ----- 第三关 (顶部无文字) -----
+            const vocab = ["阴","晴","雾","雷","电","阵雨","暴雨","冰雹","霜冻","雨夹雪"];
+            let questionIndex = 0;
+
+            function startLevel3() {
+                gameDiv.innerHTML = '';
+                
+                // 第三关顶部没有任何文字提示 - 空的黄色框
+                const emptyRuleDiv = document.createElement('div');
+                emptyRuleDiv.className = 'rule-highlight';
+                emptyRuleDiv.textContent = ''; // 完全空白
+                gameDiv.appendChild(emptyRuleDiv);
+                
+                const titleDiv = document.createElement('h2');
+                titleDiv.textContent = '🎧 第三关 · 听音辨字 🎧';
+                gameDiv.appendChild(titleDiv);
+                
+                questionIndex = 0;
+                nextQuestion();
+            }
+
+            function nextQuestion() {
+                if (waitForContinue) return;
+                if (questionIndex >= vocab.length) {
+                    addStar();
+                    reward('🌟 听力满分！第三关通过');
+                    showContinueButton(startLevel4);
+                    return;
+                }
+                const currentWord = vocab[questionIndex];
+                let options = [currentWord];
+                while (options.length < 4) {
+                    let rand = vocab[Math.floor(Math.random() * vocab.length)];
+                    if (!options.includes(rand)) options.push(rand);
+                }
+                options.sort(() => Math.random() - 0.5);
+
+                // 清空除了标题和空框之外的内容，但保留标题和空框
+                const titleDiv = document.querySelector('#game h2');
+                const emptyRuleDiv = document.querySelector('#game .rule-highlight');
+                gameDiv.innerHTML = '';
+                if (emptyRuleDiv) gameDiv.appendChild(emptyRuleDiv);
+                if (titleDiv) gameDiv.appendChild(titleDiv);
+                
+                let soundBtn = document.createElement('button');
+                soundBtn.textContent = '🔊 播放声音';
+                soundBtn.classList.add('sound-btn');
+                soundBtn.onclick = function() {
+                    speakWord(currentWord);
+                };
+                gameDiv.appendChild(soundBtn);
+                gameDiv.appendChild(document.createElement('br'));
+
+                options.forEach(opt => {
+                    let btn = document.createElement('button');
+                    btn.textContent = opt;
+                    btn.onclick = function() {
+                        if (waitForContinue) return;
+                        if (opt === currentWord) {
+                            btn.classList.add('correct');
+                            questionIndex++;
+                            setTimeout(nextQuestion, 600);
+                        } else {
+                            btn.classList.add('wrong');
+                            setTimeout(() => btn.classList.remove('wrong'), 400);
+                        }
+                    };
+                    gameDiv.appendChild(btn);
+                });
+            }
+
+            // ----- 第四关 (去掉读音，汉字分开避免重叠) -----
+            function startLevel4() {
+                gameDiv.innerHTML = '';
+                
+                // 醒目玩法提示 - 去掉"并读出它们"
+                const ruleDiv = document.createElement('div');
+                ruleDiv.className = 'rule-highlight';
+                ruleDiv.textContent = '👉 点击有雨字头的字 👈';
+                gameDiv.appendChild(ruleDiv);
+                
+                const titleDiv = document.createElement('h2');
+                titleDiv.textContent = '☔ 第四关 · 汉字雨 ☔';
+                gameDiv.appendChild(titleDiv);
+                
+                const rainHeads = ["雾","雷","霜","雹","雪"];
+                let collected = 0;
+                const totalTarget = 10; // 收集目标
+                let rainInterval = null;
+                
+                // 使用数组跟踪所有活跃的汉字及其位置，避免重叠
+                let activeChars = [];
+                const MAX_CONCURRENT = 6; // 同时数量，让布局更宽松
+                const MIN_DISTANCE = 150; // 最小间距（像素），避免重叠
+
+                // 检查新位置是否与现有汉字重叠
+                function isPositionOverlapping(newLeft, newTop, excludeIndex = -1) {
+                    for (let i = 0; i < activeChars.length; i++) {
+                        if (i === excludeIndex) continue;
+                        const char = activeChars[i];
+                        const dx = newLeft - char.left;
+                        const dy = newTop - char.top;
+                        const distance = Math.sqrt(dx * dx + dy * dy);
+                        if (distance < MIN_DISTANCE) {
+                            return true; // 重叠
+                        }
+                    }
+                    return false;
+                }
+
+                // 生成不重叠的左侧位置
+                function getNonOverlappingPosition() {
+                    const maxAttempts = 50; // 最大尝试次数
+                    for (let attempt = 0; attempt < maxAttempts; attempt++) {
+                        const left = Math.random() * (window.innerWidth - 150); // 留出边距
+                        const top = -80 - Math.random() * 50; // 初始都在上方不同高度
+                        
+                        if (!isPositionOverlapping(left, top)) {
+                            return { left, top };
+                        }
+                    }
+                    // 如果实在找不到，就返回一个随机位置（但这种情况很少）
+                    return {
+                        left: Math.random() * (window.innerWidth - 150),
+                        top: -80 - Math.random() * 100
+                    };
+                }
+
+                // 创建开始按钮
+                const startBtn = document.createElement('button');
+                startBtn.className = 'rain-start-btn';
+                startBtn.textContent = '💧 开始下雨 💧';
+                gameDiv.appendChild(startBtn);
+
+                // 显示当前收集进度
+                const progressDiv = document.createElement('div');
+                progressDiv.style.color = 'white';
+                progressDiv.style.fontSize = '1.8rem';
+                progressDiv.style.width = '100%';
+                progressDiv.style.textAlign = 'center';
+                progressDiv.style.margin = '20px 0';
+                progressDiv.style.background = 'rgba(0,0,0,0.3)';
+                progressDiv.style.padding = '10px';
+                progressDiv.style.borderRadius = '40px';
+                progressDiv.id = 'rainProgress';
+                progressDiv.innerHTML = `已收集: 0 / ${totalTarget}`;
+                gameDiv.appendChild(progressDiv);
+
+                startBtn.onclick = function() {
+                    if (waitForContinue) return;
+                    
+                    // 禁用开始按钮
+                    startBtn.disabled = true;
+                    startBtn.style.opacity = '0.5';
+                    startBtn.style.pointerEvents = 'none';
+                    
+                    // 开始下雨
+                    rainInterval = setInterval(() => {
+                        if (waitForContinue) return;
+                        if (collected >= totalTarget) {
+                            clearInterval(rainInterval);
+                            return;
+                        }
+                        
+                        // 控制同时出现的数量
+                        if (activeChars.length >= MAX_CONCURRENT) {
+                            return;
+                        }
+
+                        // 获取不重叠的位置
+                        const { left, top } = getNonOverlappingPosition();
+
+                        const charDiv = document.createElement('div');
+                        charDiv.className = 'rain-char';
+                        const isTarget = Math.random() < 0.55;
+                        const text = isTarget ? rainHeads[Math.floor(Math.random() * rainHeads.length)] 
+                                              : ["晴","电","冰","阵","雨","云","气","阴","阳"][Math.floor(Math.random() * 9)];
+                        charDiv.textContent = text;
+                        charDiv.style.left = left + 'px';
+                        charDiv.style.top = top + 'px';
+                        document.body.appendChild(charDiv);
+
+                        // 添加到活跃数组
+                        const charId = Date.now() + Math.random() + text;
+                        const charData = {
+                            id: charId,
+                            element: charDiv,
+                            left: left,
+                            top: top,
+                            text: text,
+                            posY: top
+                        };
+                        activeChars.push(charData);
+
+                        let posY = top;
+                        const fall = setInterval(() => {
+                            posY += 1.8;
+                            charDiv.style.top = posY + 'px';
+                            
+                            // 更新数组中的位置
+                            charData.top = posY;
+                            
+                            if (posY > window.innerHeight + 50) {
+                                clearInterval(fall);
+                                charDiv.remove();
+                                // 从活跃数组中移除
+                                const index = activeChars.findIndex(c => c.id === charId);
+                                if (index !== -1) activeChars.splice(index, 1);
+                            }
+                        }, 35);
+
+                        charDiv.onclick = function() {
+                            if (waitForContinue) return;
+                            
+                            // 第四关不再朗读汉字，只判断是否正确
+                            
+                            if (rainHeads.includes(text) && !charDiv.classList.contains('correct')) {
+                                charDiv.classList.add('correct');
+                                charDiv.style.background = '#b0e8b0';
+                                collected++;
+                                addStar();
+                                
+                                // 更新进度
+                                document.getElementById('rainProgress').innerHTML = `已收集: ${collected} / ${totalTarget}`;
+                                
+                                // 从活跃数组中移除（但保留元素，直到动画结束）
+                                const index = activeChars.findIndex(c => c.id === charId);
+                                if (index !== -1) activeChars.splice(index, 1);
+                                
+                                if (collected === totalTarget) {
+                                    clearInterval(rainInterval);
+                                    // 清除所有剩余的汉字雨
+                                    activeChars.forEach(c => {
+                                        if (c.element && c.element.parentNode) {
+                                            c.element.remove();
+                                        }
+                                    });
+                                    activeChars = [];
+                                    
+                                    // 显示精美的奖励图片
+                                    const rewardImg = document.createElement('img');
+                                    rewardImg.className = 'reward-image';
+                                    rewardImg.src = 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\'%3E%3Ccircle cx=\'50\' cy=\'50\' r=\'45\' fill=\'%23FFD700\' stroke=\'%23FFA500\' stroke-width=\'5\'/%3E%3Ctext x=\'50\' y=\'70\' font-size=\'60\' text-anchor=\'middle\' fill=\'%23FF4500\' font-family=\'Arial\'%3E🏆%3C/text%3E%3C/svg%3E';
+                                    rewardImg.alt = '通关奖杯';
+                                    gameDiv.innerHTML = ''; // 清空游戏区域
+                                    gameDiv.appendChild(rewardImg);
+                                    
+                                    const msg = document.createElement('h2');
+                                    msg.textContent = '🌈 恭喜你，天气小学者！ 🌈';
+                                    gameDiv.appendChild(msg);
+                                    
+                                    pandaEl.innerHTML = '🐼 你太厉害了！这是给你的奖励！';
+                                    reward('✨ 闯关成功 ✨');
+                                    
+                                    // 添加重新开始按钮
+                                    const restartBtn = document.createElement('button');
+                                    restartBtn.className = 'continue-btn';
+                                    restartBtn.textContent = '🎮 再玩一次';
+                                    restartBtn.onclick = () => {
+                                        stars = 0;
+                                        starsEl.textContent = '0';
+                                        waitForContinue = false;
+                                        startLevel1();
+                                    };
+                                    gameDiv.appendChild(restartBtn);
+                                }
+                            } else if (!rainHeads.includes(text)) {
+                                charDiv.classList.add('wrong');
+                                setTimeout(() => charDiv.classList.remove('wrong'), 300);
+                            }
+                        };
+                    }, 500); // 生成间隔500ms，让布局更宽松
+                };
+            }
+
+            // 启动第一关
+            startLevel1();
+        })();
+    </script>
+</body>
+</html>
